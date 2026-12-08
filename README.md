@@ -1,74 +1,87 @@
 # True Stretch Toggler
 
-A lightweight Windows 11 C# utility to cleanly apply **True Stretched** resolutions (disabling present monitors via Win32 `SetupAPI` and switching display modes at the highest available or custom refresh rate) and restore your native resolution in one click.
+A lightweight Windows app to apply **True Stretched** resolutions in one click (by disabling your monitors in Device Manager and switching to your chosen stretched resolution) and easily restore your normal native resolution when you're done.
 
 ---
 
 ## Features
 
 > [!TIP]
-> **Fast, safe, and reversible**
-> - **Instant Native Startup**: Pure Win32 (`setupapi.dll`, `cfgmgr32.dll`, `user32.dll`) with zero WMI or external runtime dependencies (~57 KB standalone `.exe`).
-> - **Global Monitor & Native Detection**: Automatically detects *all* present monitors (integrated laptop panels & external displays) and reads your true hardware native resolution via Win32 `QueryDisplayConfig`.
-> - **Built-In & Custom Presets**: Includes 7 popular stretched presets sorted high-to-low, custom `Width × Height @ Hz` input, portable `config.json` saving, and live `Hz` / `Not Added` / `ACTIVE` badges.
-> - **Built-In Safety**: Pre-checks mode availability before touching monitors, validates modes with `CDS_TEST`, and automatically rolls back (re-enables monitors) if switching fails.
+> **Simple, fast, and reversible**
+> - **One-Click True Stretch**: Automatically disables all connected monitors (laptop screen + external monitors) and switches to your chosen stretched resolution at the highest refresh rate available.
+> - **One-Click Restore**: Re-enables all monitors and automatically detects and restores your monitor's native resolution and max refresh rate.
+> - **Built-In & Custom Presets**: Comes with 7 popular stretched resolutions sorted from highest to lowest, plus custom `Width × Height` and optional `Rate (Hz)` inputs that save to `config.json`.
+> - **Built-In Safety**: Checks if a resolution exists *before* touching your monitors, and automatically re-enables your monitors if switching fails.
+> - **Instant & Lightweight**: Single ~66 KB `.exe` with zero installs or background services.
 
 ---
 
-## What Gets Changed (and Restored)
+## What It Changes (and Restores)
 
-| Component | API / Mechanism | When True Stretch Applied | When Native Restored |
-| :--- | :--- | :--- | :--- |
-| **Present Monitors** | Win32 `SetupAPI` (`DIF_PROPERTYCHANGE`) | All connected monitors disabled (`DICS_DISABLE`) so Windows stops enforcing native EDID scaling | All present monitors re-enabled (`DICS_ENABLE`) |
-| **Display Resolution & Hz** | Win32 `ChangeDisplaySettings` (`CDS_TEST` + `CDS_UPDATEREGISTRY`) | Switches to selected `Width × Height` at highest available Hz (or user-specified Hz) | Auto-detects hardware preferred native resolution via `QueryDisplayConfig` and restores at max Hz |
-| **User Config** | Portable `config.json` next to `.exe` | Saves last used `Width`, `Height`, `Hz`, and any custom presets | Preserved across sessions |
+| Setting | When True Stretch Is Applied | When Native Is Restored |
+| :--- | :--- | :--- |
+| **Monitors (Device Manager)** | Temporarily disables all connected monitors so games stretch cleanly instead of adding black bars | Re-enables all monitors back to normal |
+| **Screen Resolution & Hz** | Switches to your selected preset or custom `Width × Height` (at max Hz or your chosen Hz) | Automatically detects and restores your native resolution at max Hz |
+| **Saved Settings (`config.json`)** | Remembers your last resolution and any custom presets you save | Kept right next to the `.exe` |
 
 > [!NOTE]
-> Nothing is permanently modified or uninstalled. Your monitor drivers, NVIDIA/AMD profiles, and Windows display settings remain intact.
+> Nothing is uninstalled or permanently modified. Your monitor drivers, GPU settings, and Windows configuration stay untouched.
 
 ---
 
 ## Built-In Stretched Presets
 
-| Resolution | Category / Style | Notes |
+| Resolution | Style | Best For |
 | :--- | :--- | :--- |
-| **`1600×1080`** | Subtle Stretch (High Clarity) | Mild stretch with near-native sharpness |
-| **`1568×1080`** | True Stretch ~1.45 (Meta) | Popular balanced true-stretch ratio |
-| **`1566×1080`** | True Stretch ~1.45 (Subtle) | Slightly tighter ~1.45 true-stretch variant |
-| **`1440×1080`** | 4:3 Stretched (Sharpest) | Classic 4:3 stretched at full 1080p vertical clarity |
-| **`1440×993`** | True Stretch ~1.45 (Crisp) | Mid-resolution ~1.45 true stretch |
-| **`1350×1080`** | 5:4 Stretched (Heavy) | Aggressive horizontal stretch |
-| **`1280×882`** | True Stretch ~1.45 (High FPS) | Lightweight ~1.45 true stretch for maximum FPS |
+| **`1600×1080`** | Subtle Stretch | Crisp visuals with a mild stretch |
+| **`1568×1080`** | True Stretch (~1.45) | Popular balanced stretch & clarity |
+| **`1566×1080`** | True Stretch (~1.45) | Slightly tighter ~1.45 stretch |
+| **`1440×1080`** | 4:3 Stretched | Sharpest classic 4:3 stretched look |
+| **`1440×993`** | True Stretch (~1.45) | Mid-resolution ~1.45 stretch |
+| **`1350×1080`** | 5:4 Stretched | Heavy horizontal stretch |
+| **`1280×882`** | True Stretch (~1.45) | Lightweight ~1.45 stretch for higher FPS |
 
 ---
 
-## How It Works
+## How to Use
+
+1. Download **`TrueStretchToggler.exe`** from the [Latest Release](https://github.com/P4int3r/True-Stretch-Toggler/releases/latest) (or build it yourself by running `build.bat`).
+2. Double-click **`TrueStretchToggler.exe`** and click **Yes** on the Administrator prompt.
+3. Pick a preset from the list, or type your own **`Width`**, **`Height`**, optional **`Rate (Hz)`** (leave blank for max Hz), and optional **`Preset name`**.
+4. Click **`Apply True Stretch`** (or double-click any preset).
+5. When you're done playing, click **`Restore Native Resolution`** to re-enable your monitors and go back to normal.
 
 > [!IMPORTANT]
-> 1. **Checks Current Status**: Queries live resolution, auto-detects hardware native resolution via `QueryDisplayConfig`, scans all supported display modes in a single pass, and lists every present monitor.
-> 2. **Apply True Stretch**: Pre-checks that the chosen `Width × Height` (and optional `Hz`) exists in Windows display modes, disables all present monitors, validates the mode with `CDS_TEST`, and applies it. If `ChangeDisplaySettings` fails, monitors are automatically re-enabled.
-> 3. **Restore Native Resolution**: Re-enables all present monitors, waits for EDID re-initialization, detects the native resolution at maximum Hz, and restores it.
-> 4. **Auto-Refresh**: Listens to Windows `DisplaySettingsChanged` events so external resolution or monitor changes update live.
+> - If a preset says **`Not Added`**, create that custom resolution once in **NVIDIA Control Panel → Change resolution → Customize** (or **CRU**) with scaling set to **Full-screen**, then click **Refresh**.
+> - Clicking Apply on a **`Not Added`** preset will **not** crash your PC — it safely cancels without touching your monitors.
+> - In games like Valorant, set display mode to **Windowed Fullscreen** so True Stretch fills the whole screen.
 
 ---
 
-## Usage
+## Can This Get You Banned?
 
-1. Download **`TrueStretchToggler.exe`** from the [Latest Release](https://github.com/P4int3r/True-Stretch-Toggler/releases/latest) (or build from source with `build.bat`).
-2. Double-click **`TrueStretchToggler.exe`** and accept the Administrator UAC prompt.
-3. Select a preset from **DEFAULT PRESETS** / **CUSTOM PRESETS**, or enter a custom **`Width`**, **`Height`**, optional **`Rate (Hz)`** (leave blank for max Hz), and optional **`Preset name`**.
-4. Click **`Apply True Stretch`** (or double-click a preset).
-5. When finished playing, click **`Restore Native Resolution`** to re-enable your monitors and return to native resolution.
+> [!TIP]
+> **No.** This app will **not** get you banned.
 
-> [!WARNING]
-> - Presets marked **`Not Added`** must first be created as custom resolutions in **NVIDIA Control Panel → Change resolution → Customize** (or **CRU**) with scaling set to **Full-screen**. Clicking Apply on a `Not Added` preset will safely abort without touching your monitors.
-> - In games like Valorant, set display mode to **Windowed Fullscreen** for True Stretch to fill the screen.
+- **No game modification or injection**: It never touches game files, reads game memory, injects DLLs, or runs an overlay.
+- **Standard Windows actions only**: It only automates two built-in Windows actions you can already do manually — disabling/enabling monitors in **Device Manager** and changing your desktop resolution in **Display Settings**.
+- **Zero background process**: You can close **`TrueStretchToggler.exe`** right after clicking **Apply True Stretch** before you even launch your game.
+
+> [!CAUTION]
+> Always click **`Restore Native Resolution`** when you finish playing so your monitors are re-enabled for normal desktop use.
+
+---
+
+## Will This Lower My FPS?
+
+> [!TIP]
+> **No.** Stretched resolutions render fewer pixels than native `1920×1080`, so FPS stays the same or slightly improves.
 
 ---
 
 ## Build from Source
 
-No Visual Studio or .NET SDK is required — compiles directly using Windows' built-in `.NET Framework 4.x` `csc.exe`:
+No Visual Studio or .NET SDK needed — compiles directly using Windows' built-in C# compiler:
 
 ```bat
 build.bat
@@ -76,23 +89,9 @@ build.bat
 
 ---
 
-## Will This Hurt FPS or Crash My Display?
-
-> [!TIP]
-> **No.** It will **not** lower your FPS or crash your system.
-
-- **Lower GPU pixel load**: Stretched resolutions render fewer pixels than native `1920×1080` (e.g., `1280×882` renders ~45% fewer pixels), keeping FPS the same or slightly higher.
-- **Zero background overhead**: No hooks, overlays, or background services — you can close the app immediately after clicking **Apply True Stretch**.
-- **Safe mode validation**: Every switch is pre-checked against Windows' supported display modes and dry-run tested with `CDS_TEST`, with automatic monitor rollback on error.
-
-> [!CAUTION]
-> Always use **`Restore Native Resolution`** when you're done so your monitors are re-enabled in Device Manager for normal desktop use.
-
----
-
 ## Requirements
 
 > [!WARNING]
-> - Windows 10 / Windows 11 (x64)
-> - Administrator privileges (auto-requested via UAC manifest)
-> - Custom resolutions added in NVIDIA Control Panel / AMD Adrenalin / CRU (with Full-screen scaling)
+> - Windows 10 / Windows 11 (64-bit)
+> - Administrator privileges (needed to toggle monitors in Device Manager)
+> - Custom resolutions added in NVIDIA Control Panel / AMD Adrenalin / CRU with **Full-screen** scaling
