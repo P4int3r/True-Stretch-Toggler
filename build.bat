@@ -7,9 +7,9 @@ if not exist "%CSC%" (
     exit /b 1
 )
 
-echo [*] Building TrueStretchToggle.exe...
+echo [*] Building True Stretch Toggler.exe...
 "%CSC%" /nologo /target:winexe /optimize+ /platform:x64 ^
-    /out:"%~dp0TrueStretchToggle.exe" ^
+    /out:"%~dp0True Stretch Toggler.exe" ^
     /win32manifest:"%~dp0app.manifest" ^
     /r:System.dll ^
     /r:System.Core.dll ^
@@ -26,4 +26,4 @@ if errorlevel 1 (
     echo [!] Build failed.
     exit /b 1
 )
-echo [+] Built TrueStretchToggle.exe successfully.
+echo [+] Built True Stretch Toggler.exe successfully.
