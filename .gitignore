@@ -1,0 +1,11 @@
+# Build outputs & local config
+*.exe
+*.pdb
+config.json
+
+# IDE / OS
+.vs/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
