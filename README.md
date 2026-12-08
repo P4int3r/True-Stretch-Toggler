@@ -54,8 +54,8 @@ A lightweight Windows 11 C# utility to cleanly apply **True Stretched** resoluti
 
 ## Usage
 
-1. Download **`True Stretch Toggler.exe`** from the [Latest Release](https://github.com/P4int3r/True-Stretch-Toggler/releases/latest) (or build from source with `build.bat`).
-2. Double-click **`True Stretch Toggler.exe`** and accept the Administrator UAC prompt.
+1. Download **`TrueStretchToggler.exe`** from the [Latest Release](https://github.com/P4int3r/True-Stretch-Toggler/releases/latest) (or build from source with `build.bat`).
+2. Double-click **`TrueStretchToggler.exe`** and accept the Administrator UAC prompt.
 3. Select a preset from **DEFAULT PRESETS** / **CUSTOM PRESETS**, or enter a custom **`Width`**, **`Height`**, optional **`Rate (Hz)`** (leave blank for max Hz), and optional **`Preset name`**.
 4. Click **`Apply True Stretch`** (or double-click a preset).
 5. When finished playing, click **`Restore Native Resolution`** to re-enable your monitors and return to native resolution.
