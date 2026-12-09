@@ -933,7 +933,7 @@ namespace TrueStretchToggle
                 if (anyChanged) Thread.Sleep(500);
 
                 string resMsg;
-                bool ok = DisplayService.SetResolution(targetW, targetH, targetHz, out resMsg);
+                bool ok = DisplayService.SetResolution(targetW, targetH, targetHz, true, out resMsg);
                 LogAsync(ok ? "+" : "!", resMsg, ok ? StatusGreen : StatusRed);
 
                 // Auto-rollback monitors if switching resolution failed after disabling them
@@ -982,7 +982,7 @@ namespace TrueStretchToggle
                 }
 
                 string resMsg;
-                bool ok = DisplayService.SetResolution(native.Width, native.Height, 0, out resMsg);
+                bool ok = DisplayService.SetResolution(native.Width, native.Height, 0, false, out resMsg);
                 LogAsync(ok ? "+" : "!", resMsg, ok ? StatusGreen : StatusRed);
             });
 

@@ -76,6 +76,7 @@ A lightweight Windows app to apply **True Stretched** resolutions in one click (
 
 > [!TIP]
 > **No.** Stretched resolutions render fewer pixels than native `1920×1080`, so FPS stays the same or slightly improves.
+> - **Windows 11 Tip**: Make sure **Settings → System → Display → Graphics → Default graphics settings → Optimizations for windowed games** is turned **On** so **Windowed Fullscreen** bypasses DWM composition for maximum FPS and zero micro-stutters.
 
 ---
 

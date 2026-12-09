@@ -36,6 +36,9 @@ namespace TrueStretchToggle
         private const int DM_PELSWIDTH = 0x00080000;
         private const int DM_PELSHEIGHT = 0x00100000;
         private const int DM_DISPLAYFREQUENCY = 0x00400000;
+        private const int DM_DISPLAYFIXEDOUTPUT = 0x20000000;
+        private const int DMDFO_DEFAULT = 0;
+        private const int DMDFO_STRETCH = 1;
 
         // Win32 QueryDisplayConfig constants (pure user32.dll, <1ms, zero WMI)
         private const uint QDC_ONLY_ACTIVE_PATHS = 0x00000002;
@@ -368,12 +371,18 @@ namespace TrueStretchToggle
 
         public static bool SetResolution(int width, int height, int preferredHz, out string message)
         {
+            return SetResolution(width, height, preferredHz, false, out message);
+        }
+
+        public static bool SetResolution(int width, int height, int preferredHz, bool preferStretch, out string message)
+        {
             DEVMODE dm = new DEVMODE();
             dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
             DEVMODE best = new DEVMODE();
             bool found = false;
             int bestBpp = -1;
             int bestHz = -1;
+            int bestFixedScore = -1;
             var availableHz = new List<int>();
 
             int i = 0;
@@ -385,25 +394,38 @@ namespace TrueStretchToggle
                     if (!availableHz.Contains(dm.dmDisplayFrequency))
                         availableHz.Add(dm.dmDisplayFrequency);
 
-                    if (preferredHz > 0)
+                    if (preferredHz > 0 && dm.dmDisplayFrequency != preferredHz)
+                        continue;
+
+                    int fixedScore = preferStretch
+                        ? (dm.dmDisplayFixedOutput == DMDFO_STRETCH ? 2 : (dm.dmDisplayFixedOutput == DMDFO_DEFAULT ? 1 : 0))
+                        : (dm.dmDisplayFixedOutput == DMDFO_DEFAULT ? 2 : 0);
+
+                    bool better = false;
+                    if (!found)
                     {
-                        if (dm.dmDisplayFrequency == preferredHz && (!found || dm.dmBitsPerPel > bestBpp))
-                        {
-                            best = dm;
-                            bestBpp = dm.dmBitsPerPel;
-                            bestHz = dm.dmDisplayFrequency;
-                            found = true;
-                        }
+                        better = true;
                     }
-                    else
+                    else if (dm.dmBitsPerPel > bestBpp)
                     {
-                        if (!found || dm.dmBitsPerPel > bestBpp || (dm.dmBitsPerPel == bestBpp && dm.dmDisplayFrequency > bestHz))
-                        {
-                            best = dm;
-                            bestBpp = dm.dmBitsPerPel;
-                            bestHz = dm.dmDisplayFrequency;
-                            found = true;
-                        }
+                        better = true;
+                    }
+                    else if (dm.dmBitsPerPel == bestBpp && dm.dmDisplayFrequency > bestHz)
+                    {
+                        better = true;
+                    }
+                    else if (dm.dmBitsPerPel == bestBpp && dm.dmDisplayFrequency == bestHz && fixedScore > bestFixedScore)
+                    {
+                        better = true;
+                    }
+
+                    if (better)
+                    {
+                        best = dm;
+                        bestBpp = dm.dmBitsPerPel;
+                        bestHz = dm.dmDisplayFrequency;
+                        bestFixedScore = fixedScore;
+                        found = true;
                     }
                 }
             }
@@ -424,6 +446,10 @@ namespace TrueStretchToggle
             }
 
             best.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
+            if (preferStretch && best.dmDisplayFixedOutput == DMDFO_STRETCH)
+            {
+                best.dmFields |= DM_DISPLAYFIXEDOUTPUT;
+            }
 
             int testRet = ChangeDisplaySettings(ref best, CDS_TEST);
             if (testRet != DISP_CHANGE_SUCCESSFUL && testRet != DISP_CHANGE_RESTART)
